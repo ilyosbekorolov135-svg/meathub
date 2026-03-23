@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // Preview uchun SQLite, keyin postgresql ga o'zgartirish mumkin
+  url      = "file:./dev.db"
+}
+
+// Kompaniya (Tenant)
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  domain      String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  employees   Employee[]
+  partners    Partner[]
+  transactions Transaction[]
+}
+
+// Foydalanuvchi
+model User {
+  id          String   @id @default(uuid())
+  clerkId     String   @unique
+  email       String   @unique
+  firstName   String?
+  lastName    String?
+  role        String   @default("EMPLOYEE")
+  
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([email])
+}
+
+model Employee {
+  id          String   @id @default(uuid())
+  name        String
+  role        String
+  department  String
+  status      String
+  phone       String
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Partner {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // 'supplier' | 'client'
+  phone       String
+  address     String
+  category    String
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  date        String
+  partner     String
+  category    String
+  type        String   // 'kirim' | 'chiqim'
+  count       Float    @default(0)
+  weight      Float
+  price       Float
+  costPrice   Float?   // Added for manual cost price entry
+  total       Float
+  status      String
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
